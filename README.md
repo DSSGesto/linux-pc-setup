@@ -16,6 +16,7 @@ Documentație și unelte pentru PC-ul meu de gaming + dev pe **Ubuntu** (Ryzen 7
 | Fișier | Ce face |
 |---|---|
 | [scripts/health-check.sh](scripts/health-check.sh) | Bilanț de sănătate hardware (SMART pe NVMe/SSD/HDD, temperaturi CPU/GPU/VRAM, erori MCE). `sudo bash scripts/health-check.sh` |
+| [scripts/net-scan.sh](scripts/net-scan.sh) | Inventar rețea locală (IP/MAC/producător/hostname, flag IoT) cu bază OUI IEEE. Fără dependințe grele; upgrade path = nmap/arp-scan (Kali). `bash scripts/net-scan.sh` |
 | [apps/docker-projects.py](apps/docker-projects.py) | App GTK4 — proiectele Docker Compose grupate, cu `localhost:port` clickabil, start/stop/restart, deschide folder/terminal/editor. |
 | [apps/localhost-servers.py](apps/localhost-servers.py) | App GTK4 — toate porturile care ascultă pe mașină (bazat pe `ss`). |
 
