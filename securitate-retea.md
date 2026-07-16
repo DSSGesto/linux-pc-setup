@@ -71,5 +71,21 @@ ports: - '127.0.0.1:${FORWARD_DB_PORT:-5432}:5432'
 ```
 Le folosești în continuare normal prin `localhost:port`.
 
+## DNS public — fix pentru „net lent / serviciu care nu merge / rețea instabilă"
+
+**Simptom clasic:** un device (TV, telefon, PC) zice „rețea instabilă" / „nu ajung la serviciul X" / erori de download, **dar restul internetului merge**. De 9/10 ori = **DNS-ul ISP-ului** (lent sau care rezolvă prost anumite CDN-uri). *(Exact cazul TV-ului Samsung QN90C — update-ul pica cu „CURL23"; fix = DNS 8.8.8.8 direct pe TV.)*
+
+**Fix:** pune un DNS public — pe device sau, mai bine, **la nivel de router** (beneficiază tot):
+- **`1.1.1.1`** (Cloudflare) — de obicei cel mai rapid + cel mai bun la confidențialitate (nu loghează pe disc)
+- **`8.8.8.8`** (Google) — la fel de solid
+- Ideal: **primar `1.1.1.1`, secundar `8.8.8.8`** (redundanță).
+- Router TP-Link: Advanced → Network → Internet (sau DHCP Server) → DNS manual.
+
+**Ce face / ce NU face (onest):**
+- ✅ Căutarea domeniilor devine rapidă (~30ms) și **de încredere** → paginile încep să se încarce mai repede (o pagină = 20-50 lookup-uri DNS), fără agățări.
+- ❌ **NU crește banda** — download/streaming merg la aceeași viteză (DNS = doar căutarea inițială, nu transferul).
+- Test rapid: `for r in 1.1.1.1 8.8.8.8; do dig +stats @$r google.com | grep "Query time"; done`
+- Bonus securitate: DNS-ul ISP-ului poate fi manipulat (hijacking/redirect); un resolver public reputabil reduce riscul ăsta.
+
 ## TL;DR pentru situația ta
 Ești în spatele NAT (internet = safe). LAN-ul e deschis intenționat pt testare — **OK cât timp:** (1) pui parole reale pe DB-uri, (2) dezactivezi UPnP + schimbi parola de admin la router, (3) IoT-urile pe rețea izolată. Riscul rămas = un device deja compromis din propria rețea, mitigat de parolele DB.
