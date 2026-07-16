@@ -9,6 +9,7 @@ Documentație și unelte pentru PC-ul meu de gaming + dev pe **Ubuntu** (Ryzen 7
 | [setup-gaming-pc.md](setup-gaming-pc.md) | **Runbook principal** — instalare completă (Steam/Proton, Mesa/Vulkan, launchere), tuning (PBO, undervolt GPU, VRR, MangoHud), boot/UEFI, video playback (SVP, VA-API, virtual surround), Bluetooth, capcane știute + lista „NU face" (placebo verificat). |
 | [ghid-kernel.md](ghid-kernel.md) | **Modificarea kernelului** — 4 niveluri (parametri GRUB, sched_ext/scx_lavd, XanMod/Liquorix, compilare proprie) cu fluxul Secure Boot (MOK/sbsign). |
 | [setup-ai-local.md](setup-ai-local.md) | Setup AI local. |
+| [securitate-retea.md](securitate-retea.md) | **Securitate defensivă** — expunere în LAN (Docker pe 0.0.0.0 ocolește ufw), hardening router (NAT/UPnP), device-uri compromise, self-audit. |
 
 ## 🛠 Unelte
 
