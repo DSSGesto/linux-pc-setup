@@ -1,0 +1,7 @@
+# setari locale Claude Code
+.claude/
+# python
+__pycache__/
+*.pyc
+# config runtime (nu backup)
+*.log
