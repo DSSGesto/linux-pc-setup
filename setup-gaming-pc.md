@@ -14,6 +14,7 @@
 4. **lutris.net inaccesibil** (Network is unreachable doar pentru el): rută ISP → prefixele Cloudflare 188.114.96–97.x în gaură neagră. Nu e vina Lutris/PC. Workaround: hotspot telefon 5 min, VPN/WARP, sau instalare manuală a launcherelor (vezi §9).
 5. **`gamemoded -t` atârnă** pe acest sistem — nu-l folosi ca verificare; verifică în joc cu `cat /sys/class/drm/card1/device/power_dpm_force_performance_level` (trebuie `high` cât rulează jocul prin gamemoderun).
 6. **Căști/dispozitiv Bluetooth nu se conectează** (dar apar „paired") — capcană clasică de **dual-boot**: dispozitivul reține o singură cheie pentru „PC-ul MSI"; dacă l-ai împerecheat în Windows, pe Linux `bluetoothctl info <mac>` arată **`Paired: no`** + jurnalul dă `Permission denied (13)` / `Connection reset by peer (104)`. Fix: re-împerecheare (vezi §13-Bluetooth). Se repetă la fiecare schimb de OS dacă nu sincronizezi link key-ul.
+7. **Discord (Vesktop) „nu vede audio" / nu partajează sunetul** — clientul e **Vesktop** (Flatpak, cu screen-share + audio pe Wayland). Când se strică audio-ul: `flatpak kill dev.vencord.Vesktop` apoi relansează-l (rămâne în tray, de-aia pare că „nu se închide"). Vesktop e alegerea corectă pe Wayland — clientul oficial Discord n-are screen-share cu sunet.
 
 ---
 
@@ -229,6 +230,35 @@ WINEPREFIX="$HOME/Games/Heroic/Prefixes/Cyberpunk 2077/pfx" \
 **Revert:** aceeași comandă cu `/d 96` (înapoi la 100%).
 
 > Notă: pe acest sistem am setat deja Cyberpunk la 120 (2026-07-02). Dacă tot nu e perfect (unele elemente au dimensiuni fixe în launcher), încearcă 144.
+
+## 9.6 GOG (Heroic) — „not logged in" / recompense în joc (comet)
+
+**Simptom:** un joc GOG cu integrare GOG Galaxy (ex. **Cyberpunk 2077 → My Rewards**) zice „nu ești logat în GOG", deși în Heroic ești logat.
+
+**Cauza:** jocurile cu features Galaxy (achievements, cloud, rewards) se așteaptă la un serviciu Galaxy care rulează. Heroic îl emulează prin **comet** (bundled cu Heroic, ascultă pe **portul 9977**). Comet pornește **DOAR când Heroic lansează jocul prin butonul Play, în mod ONLINE** — dacă lansezi în „offline mode" sau printr-un shortcut/altfel, comet nu se atașează → „not logged in".
+
+**Fix:**
+1. Asigură-te că în Heroic ești logat la GOG (Settings → Accounts) și **NU** e bifat *„Launch in offline mode"* la joc.
+2. Pornește jocul din **butonul Play** al Heroic (nu din shortcut/desktop).
+3. Verifică că comet chiar rulează cât joci:
+```bash
+ss -tlnp | grep 9977        # comet ascultă = OK
+tail -f ~/.var/app/com.heroicgameslauncher.hgl/.local/state/Heroic/logs/runners/comet.log
+# în log trebuie: "Client identified" + "Uploaded achievements" = jocul e conectat la GOG
+```
+- Global setting relevant: `disableGOGPresence` trebuie `false` (în `~/.var/app/com.heroicgameslauncher.hgl/config/heroic/config.json`).
+- comet sincronizează achievements + cloud saves; „My Rewards" din Cyberpunk apare logat doar cu comet activ.
+
+## 9.7 Ubisoft Connect — prin Bottles (alternativă la Lutris)
+
+Heroic NU suportă Ubisoft. Dacă Lutris/lutris.net e inaccesibil (vezi capcana #4), calea curată e **Bottles**:
+```bash
+flatpak install --user -y flathub com.usebottles.bottles
+# installerul oficial (serverele Ubisoft SUNT accesibile chiar cand lutris.net nu e):
+curl -L -o ~/Downloads/UbisoftConnectInstaller.exe \
+  https://static3.cdn.ubi.com/orbit/launcher_installer/UbisoftConnectInstaller.exe
+```
+În Bottles: **+ bottle nou** (mediu *Gaming*) → în bottle **Run Executable** → alege `UbisoftConnectInstaller.exe` → instalează → login → jocuri. MangoHud/GameMode se bifează în setările bottle-ului. ⚠️ Titlurile Ubisoft cu anti-cheat online pot fi blocate pe Linux — verifică pe areweanticheatyet.com.
 
 ## 10. Checklist de verificare post-setup
 

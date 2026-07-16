@@ -1,6 +1,6 @@
 # Linux PC — setup, tuning & unelte
 
-Documentație și unelte pentru PC-ul meu de gaming + dev pe **Ubuntu** (Ryzen 7 9800X3D + Radeon RX 7900 XTX, dual-boot Windows). Note verificate, reproductibile — ca să pot reconstrui sistemul de la zero fără să reînvăț tot.
+Documentație și unelte pentru PC-ul meu de gaming + dev pe **Ubuntu** (Ryzen 7 9800X3D + Radeon RX 7900 XTX). **Linux e acum daily driver-ul** — dual-boot Windows păstrat DOAR pentru gaming multiplayer cu anti-cheat kernel (care nu merge pe Linux). Note verificate, reproductibile — ca să pot reconstrui sistemul de la zero fără să reînvăț tot.
 
 ## 📄 Ghiduri
 
