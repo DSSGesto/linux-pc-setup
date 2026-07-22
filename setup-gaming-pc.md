@@ -15,6 +15,8 @@
 5. **`gamemoded -t` atârnă** pe acest sistem — nu-l folosi ca verificare; verifică în joc cu `cat /sys/class/drm/card1/device/power_dpm_force_performance_level` (trebuie `high` cât rulează jocul prin gamemoderun).
 6. **Căști/dispozitiv Bluetooth nu se conectează** (dar apar „paired") — capcană clasică de **dual-boot**: dispozitivul reține o singură cheie pentru „PC-ul MSI"; dacă l-ai împerecheat în Windows, pe Linux `bluetoothctl info <mac>` arată **`Paired: no`** + jurnalul dă `Permission denied (13)` / `Connection reset by peer (104)`. Fix: re-împerecheare (vezi §13-Bluetooth). Se repetă la fiecare schimb de OS dacă nu sincronizezi link key-ul.
 7. **Discord (Vesktop) „nu vede audio" / nu partajează sunetul** — clientul e **Vesktop** (Flatpak, cu screen-share + audio pe Wayland). Când se strică audio-ul: `flatpak kill dev.vencord.Vesktop` apoi relansează-l (rămâne în tray, de-aia pare că „nu se închide"). Vesktop e alegerea corectă pe Wayland — clientul oficial Discord n-are screen-share cu sunet.
+8. **CPU plafonat la 4.7 GHz (fără boost)** — profilul GNOME **„Economisire energie"** (power-profiles-daemon 0.30) DEZACTIVEAZĂ boost-ul CPU pe desktop. Semnal înșelător: `lscpu`/`cpuinfo_max_freq` arată 4700 MHz și boost-ul global (`/sys/devices/system/cpu/cpufreq/boost`) e tot 1 — doar cel per-policy (`cpu*/cpufreq/boost`) e 0. **Verifică `powerprofilesctl get` ÎNAINTE să suspectezi BIOS/kernel**; fix: `powerprofilesctl set balanced`. (Descoperit 22.07.2026 — rula pe power-saver fără să știm, −10% single-core.)
+9. **Erori `amdgpu ... core_link_write_dpcd` / `enabling link failed` în jurnal** = zgomot benign de la G7: monitorul intră în deep sleep pe DP la blank, iar la trezire nu răspunde la primele negocieri de link; se renegociază singur cu succes. NU diagnostica. Bonus: dacă rămâi cu **ecran negru dar sistemul pare viu** (cablu DP mișcat, monitor în update etc.) — Ctrl+Alt+F3, login, `systemctl reboot`; sau Alt+SysRq → R E I S U B. NU butonul.
 
 ---
 
@@ -75,13 +77,33 @@ sudo update-grub
 | ⚠️ „X3D Gaming Mode" | **NU activa** | dezactivează SMT |
 | Secure Boot | ON (păstrat) | vezi ghid-kernel.md pentru implicații |
 
-## 5. Monitor & VRR
+### Versiune BIOS: 1.AA3 (26.06.2026, AGESA PI-1.3.0.x) ✅ actualizat 22.07.2026
+Venit de pe 1.A21 (dec 2024). De ce a meritat: fix microcod **RDSEED pe Zen 5** (dispare `RDSEED32 is broken` din dmesg), patch TPM **CVE-2025-2884**, memory training refăcut. Procedura: zip-ul de pe pagina MSI (MPG X870E CARBON WIFI → Support) → dezarhivat pe stick **FAT32** → BIOS (Del) → **M-Flash**. ⚠️ Flash-ul RESETEAZĂ TOT — reactivează după: **EXPO** + **PBO +200** (tabelul de mai sus). Verificare: `cat /sys/class/dmi/id/bios_version` și `sudo dmidecode -t 17 | grep Configured` (6000 MT/s).
 
-1. **OSD-ul monitorului G7**: Menu → Game → **Adaptive-Sync = On** (dacă lipsește: System → DisplayPort Ver = 1.4). ✅ făcut
-2. **GNOME**: Settings → Displays → **Variable Refresh Rate = On** (toggle simplu în GNOME 50, nu mai e experimental).
-3. Monitorul DP = **Primary Display** (capcana #1!).
-4. După VRR: limitează jocurile la **~236 fps** (limiter-ul din joc, sau `Shift_L+F1` din MangoHud) ca să rămâi în fereastra VRR.
-5. VA-panel: dacă apare flicker de luminozitate în meniuri — VRR off dintr-un click, nu e defect.
+## 5. Monitor & VRR (Samsung Odyssey G7 27" — LC27G75TQSUXEN)
+
+### Firmware monitor: 1016.1 (ultimul lansat, feb 2023) ✅ instalat 22.07.2026
+Venit de pe 1010.3. Aduce: **flicker VRR rezolvat nativ** (nu mai trebuie cârja „VRR Control"), mai puțin shimmer FRC în HDR, negociere DP mai robustă la trezirea din sleep (capcana #9). Update prin USB: `M-TG700CCAA-1016.1.zip` de pe pagina Samsung a modelului → fișierul `.bin` dezarhivat în **rădăcina** unui stick FAT32 (numele rămâne EXACT cum e, cu `[9222]`) → portul USB **SERVICE** al monitorului → Menu → Support → **Software Update**. Verificare: Support → Information = `M-TG700CCAA-1016.1`. Monitorul flash-uiește independent de PC (poate chiar rula); nu-l opri în timpul procesului.
+
+### OSD — setări finale (pe firmware 1016.1)
+| Setare | Valoare | De ce |
+|---|---|---|
+| **FreeSync Premium Pro** (Game) | **On** | VRR-ul propriu-zis (dacă lipsește: System → DisplayPort Ver = 1.4) |
+| **VRR Control** (System) | **Off** | cârja anti-flicker din firmware-urile vechi: amortiza tranzițiile de refresh → **micro-stutter**, pacing-ul 1:1 sabotat. Inutilă pe 1016.1 |
+| Response Time / Low Input Lag | gri (blocate) | **NORMAL cu FreeSync activ** — overdrive-ul calibrat pt. VRR și calea low-lag se aplică automat, permanent. Nu pierzi nimic, nu opri FreeSync pentru ele |
+| Picture Mode | Custom | baza corectă; evită Dynamic/FPS/RTS (umflă contrast/gamma) |
+| Gamma | Mode1 | măsurat corect pe seria G75T |
+| Color Tone | Normal | opțional RGB 50/50/48 dacă albul pare rece (variază per exemplar) |
+| Sharpness | 56 (default) | orice creștere = ringing la 1:1 pixel mapping |
+| Local Dimming | Off în SDR | edge-lit cu zone puține → fluctuații de luminozitate; în HDR se activează singur |
+| Black Equalizer | 13 (default) | urcă doar pt. competitive (spală imaginea) |
+| Eye Saver / Eco Saving | Off | tentă galbenă / luminozitate „inteligentă" — nu pe un monitor reglat |
+
+### GNOME & fps
+1. Settings → Displays → **Variable Refresh Rate = On** (GNOME 50, nu mai e experimental). Verificat activ: mutter raportează `2560x1440@240` cu `refresh-rate-mode: variable`.
+2. Monitorul DP = **Primary Display** (capcana #1!).
+3. Cap fps **235** — DEFAULT în MangoHud din 23.07.2026 (`fps_limit=235,0`, comutare cu `Shift_L+F1`). Rămâi permanent în fereastra VRR; lipit de plafonul de 240, comportamentul redevine vsync-like.
+4. Flicker de luminozitate în meniuri/loading screens = semnătura VA + VRR. Pe 1016.1 nu mai apare; dacă totuși revine într-un titlu anume, fallback: VRR Control → On doar acolo.
 
 ## 6. Tuning OS aplicat (tot reversibil)
 
@@ -148,8 +170,17 @@ background_alpha=0.35
 round_corners=6
 toggle_hud=Shift_R+F12
 toggle_fps_limit=Shift_L+F1
-# 0 = necapat; 236 = sub plafonul VRR de 240Hz (activeaza dupa ce VRR merge; cicleaza cu Shift_L+F1)
-fps_limit=0,236
+# 235 = sub plafonul VRR de 240Hz (VRR functional din 23.07.2026 — firmware G7 1016.1); 0 = necapat; cicleaza cu Shift_L+F1
+fps_limit=235,0
+```
+
+⚠️ Config-ul global NU e văzut de Flatpak-uri (sandbox cu `$XDG_CONFIG_HOME` propriu). După ORICE modificare, propagă-l:
+```bash
+for d in ~/.var/app/com.heroicgameslauncher.hgl/config/MangoHud \
+         ~/.var/app/net.lutris.Lutris/config/MangoHud \
+         ~/.var/app/com.usebottles.bottles/config/MangoHud; do
+  mkdir -p "$d" && cp ~/.config/MangoHud/MangoHud.conf "$d/"
+done
 ```
 
 ### GPU power cap 339→402 W (runtime — se pierde la reboot!)
