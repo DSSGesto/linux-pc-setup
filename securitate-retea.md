@@ -71,6 +71,43 @@ ports: - '127.0.0.1:${FORWARD_DB_PORT:-5432}:5432'
 ```
 Le folosești în continuare normal prin `localhost:port`.
 
+## IoT — de ce contează (poate un bec să fie periculos?) + cum îl izolezi
+
+**Da, un bec „smart" e un mic computer** (CPU + WiFi + firmware + acces la rețea și la un cloud), iar cele ieftine (Tuya/Espressif) au firmware prost întreținut, chei hardcodate, trafic necriptat. Exemple reale: Philips Hue CVE-2020-6007 (bec folosit ca punct de intrare în rețea), becuri LIFX din care s-a extras parola WiFi, botnet-uri Mirai care înrolează IoT ieftin.
+
+### Lanțul de atac concret (de ce izolarea contează)
+| Pas | Ce se întâmplă |
+|---|---|
+| **0. Compromitere** | Nu becul tău anume — via **conexiunea lui de ieșire spre cloud** (cloud vendor spart / update rău / CVE în masă). Becul *inițiază* conexiunea → **ocolește NAT-ul**. Partea cea mai grea pentru atacator. |
+| **1. Cap de pod** | Cod străin rulează pe bec — un device pe LAN-ul tău cu IP `192.168.0.x`. |
+| **2. Recon** | De pe bec, scanează rețeaua (exact ce face `net-scan.sh`) + port scan → găsește PC-ul cu 5432/6379/3000 deschise. |
+| **3. Ajunge la serviciu** | Se conectează la `PC:6379` — reușește, că Docker leagă pe `0.0.0.0` și nu-i firewall între device-urile LAN. |
+| **4. Exploatare** | **Redis fără parolă → RCE** (tehnică clasică, automatizată) sau **Postgres cu parolă default → dump la toată baza**. |
+| **5. Escaladare** | Fură date/secrete, execuție de cod pe PC, persistență, pivot. Exfiltrare prin conexiunea cloud a becului (camuflată). |
+
+**Rezumat:** bec compromis → cod pe LAN → găsește DB-urile expuse → se conectează (fără firewall) → Redis-unauth-RCE / Postgres-parolă-slabă → **PC-ul tău**.
+
+### Apărările (oricare rupe lanțul singură)
+| Apărare | Oprește pasul |
+|---|---|
+| 🥇 **Izolare IoT** (Guest network) | 3 — becul nici nu ajunge la PC |
+| 🥈 **Parole reale pe DB/Redis** | 4 — chiar dacă ajunge, nu intră |
+| 🥉 **Bind pe `127.0.0.1`** | 3 — DB-urile nici nu-s pe LAN |
+
+**Proporția onestă:** probabilitate moderată (Pasul 0 nu e trivial) × impact mare × cost-de-apărare zero → merită. Nu e paranoia, e igienă gratuită. Segmentarea nu e despre bec, e despre **ce poate atinge becul**.
+
+### Cum segmentezi pe TP-Link Archer AX50 (nu are VLAN, dar Guest = izolare)
+1. `http://tplinkwifi.net` (192.168.0.1) → **Advanced → Wireless → Guest Network**
+2. Activează pe **2.4 GHz** (⚠️ majoritatea IoT-urilor, Tuya/Espressif, sunt doar 2.4 GHz) + nume ex. `Casa-IoT` + parolă tare
+3. **DEBIFEAZĂ „Allow guests to access my local network"** ← pasul cheie (izolarea de LAN-ul principal)
+4. (opțional) debifează „Allow guests to see each other" — dar lasă-l bifat dacă ai hub + senzori care-și vorbesc
+5. Save → reconectează device-urile IoT la `Casa-IoT`
+
+**Ce muți:** Tuya/Espressif (becuri/prize/senzori), Roborock (aspirator), Viessmann (centrala), BSH (electrocasnic), Xiaomi, Seongji (detector gaz) — controlate din cloud, izolarea nu le strică.
+**Decizi tu:** TV-uri + Google/Chromecast — dacă dai cast/DLNA/mirroring local de pe telefon, izolarea le rupe; ori le lași pe principal (accepți riscul), ori caști ținând telefonul pe `Casa-IoT`.
+⚠️ **Împerechere:** multe device-uri se împerechează doar cu telefonul pe aceeași rețea → pui temporar telefonul pe `Casa-IoT`, împerechezi, apoi îl muți înapoi.
+**Limită onestă:** Guest network ≠ VLAN adevărat (pt VLAN-uri fine ai nevoie de router cu VLAN / OpenWrt), dar pentru o casă e 80/20-ul perfect.
+
 ## DNS public — fix pentru „net lent / serviciu care nu merge / rețea instabilă"
 
 **Simptom clasic:** un device (TV, telefon, PC) zice „rețea instabilă" / „nu ajung la serviciul X" / erori de download, **dar restul internetului merge**. De 9/10 ori = **DNS-ul ISP-ului** (lent sau care rezolvă prost anumite CDN-uri). *(Exact cazul TV-ului Samsung QN90C — update-ul pica cu „CURL23"; fix = DNS 8.8.8.8 direct pe TV.)*
