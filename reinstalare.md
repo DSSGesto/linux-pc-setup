@@ -27,9 +27,9 @@
 | UrmeMici/urme-mici-Andreea-website | `DSSGesto/urme-mici-Andreea-website` | curat, sincron | ✅ nimic |
 | Kiraluk Central V2 | `DSSGesto/kiraluk-central-v2` | curat; toate branch-urile push-uite (rezolvat 2026-08-02: `feat/audit-remediation`, `backup/…`, `feat/consultation-layout-switch`, `feat/recalls`; `claude/serene-mclean-bb846e` e deja în main — doar local, ștergibil) | ✅ nimic |
 | Website Kiraluk | `DSSGesto/kiralukvet-web` | curat, sincron (rezolvat 2026-08-02, commit `7788f4a`: dockerizare + error pages; `.pnpm-store/` și `.claude/settings.local.json` puse în .gitignore) | ✅ nimic |
-| Academia Kiraluk | **FĂRĂ remote** | repo git doar local | ⚠️ creează repo GitHub + push |
-| project-Kiraluk | **nu e git** | Laravel-ul vechi (predecesorul lui Central V2) | ⚠️ decide: repo sau arhivă .tgz la backup |
-| laptop-ops-setup | **nu e git** | doar README (plan CachyOS pe ASUS G713IC) | ⚠️ repo nou sau îl muți într-un repo existent |
+| Academia Kiraluk | `DSSGesto/academia-kiraluk` (privat) | curat, sincron (rezolvat 2026-08-02) | ✅ nimic |
+| project-Kiraluk | `DSSGesto/project-kiraluk` (privat) | Laravel-ul vechi (predecesorul lui Central V2); git init + push 2026-08-02 (`.env`/`vendor` excluse) | ✅ nimic |
+| laptop-ops-setup | `DSSGesto/laptop-ops-setup` (privat) | plan CachyOS pe ASUS G713IC; git init + push 2026-08-02 | ✅ nimic |
 | Faceswap | fișierele proprii **nu-s în git** (`docker-compose.rocm.local.yml`, README, `gpu-check.sh`); `facefusion-docker/` e doar clone de upstream | setup FaceFusion 3.7.1 ROCm, UI pe :7880 | ⚠️ git init + repo (sau măcar arhivă la backup) |
 | localhost-servers | nu e git, dar **`apps/` din LinuxPC conține exact aceleași fișiere** (verificat identice) | `.desktop`-urile rulează copiile de AICI | ✅ acoperit de repo; la refacere vezi nota din §3 |
 | scripts | nu e git; `health-check.sh` identic cu `LinuxPC/scripts/` | copie live | ✅ acoperit de repo |
