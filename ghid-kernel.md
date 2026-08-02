@@ -51,7 +51,8 @@ La meniul GRUB (vizibil 5s la noi) apeși **`e`** pe intrarea Ubuntu, adaugi par
 ### sysctl / sysfs / module (pe scurt)
 ```bash
 sudo sysctl vm.swappiness=10                          # runtime; persistent în /etc/sysctl.d/
-echo 402000000 | sudo tee /sys/class/drm/card1/device/hwmon/hwmon*/power1_cap   # sysfs (reset la reboot)
+echo 402000000 | sudo tee /sys/bus/pci/devices/0000:03:00.0/hwmon/hwmon*/power1_cap   # sysfs (reset la reboot)
+# NU folosi /sys/class/drm/cardN — numerotarea se inverseaza intre boot-uri; din 24.07.2026 card1 = iGPU
 sudo modprobe ntsync                                  # module; persistent în /etc/modules-load.d/
 ```
 

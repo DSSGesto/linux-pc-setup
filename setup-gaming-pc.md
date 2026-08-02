@@ -12,11 +12,13 @@
 2. **NU boota niciodată în recovery mode pentru probleme grafice** — recovery adaugă `nomodeset`, care dezactivează driverul amdgpu → totul cade pe llvmpipe (software rendering), fără gaming.
 3. **PC-ul pornește direct în Windows?** Windows/firmware MSI resetează uneori boot order-ul după update-uri mari. Fix rapid: `sudo efibootmgr -o 0002,0000` (Ubuntu primul) sau persistent din BIOS (Del) → Boot Option #1 = „ubuntu".
 4. **lutris.net inaccesibil** (Network is unreachable doar pentru el): rută ISP → prefixele Cloudflare 188.114.96–97.x în gaură neagră. Nu e vina Lutris/PC. Workaround: hotspot telefon 5 min, VPN/WARP, sau instalare manuală a launcherelor (vezi §9).
-5. **`gamemoded -t` atârnă** pe acest sistem — nu-l folosi ca verificare; verifică în joc cu `cat /sys/class/drm/card1/device/power_dpm_force_performance_level` (trebuie `high` cât rulează jocul prin gamemoderun).
+5. **`gamemoded -t` atârnă** pe acest sistem — nu-l folosi ca verificare; verifică în joc cu `cat /sys/bus/pci/devices/0000:03:00.0/power_dpm_force_performance_level` (trebuie `high` cât rulează jocul prin gamemoderun). ⚠️ Calea era scrisă cu `card1` — greșit din 24.07.2026, `card1` e acum iGPU-ul (capcana #11).
 6. **Căști/dispozitiv Bluetooth nu se conectează** (dar apar „paired") — capcană clasică de **dual-boot**: dispozitivul reține o singură cheie pentru „PC-ul MSI"; dacă l-ai împerecheat în Windows, pe Linux `bluetoothctl info <mac>` arată **`Paired: no`** + jurnalul dă `Permission denied (13)` / `Connection reset by peer (104)`. Fix: re-împerecheare (vezi §13-Bluetooth). Se repetă la fiecare schimb de OS dacă nu sincronizezi link key-ul.
 7. **Discord (Vesktop) „nu vede audio" / nu partajează sunetul** — clientul e **Vesktop** (Flatpak, cu screen-share + audio pe Wayland). Când se strică audio-ul: `flatpak kill dev.vencord.Vesktop` apoi relansează-l (rămâne în tray, de-aia pare că „nu se închide"). Vesktop e alegerea corectă pe Wayland — clientul oficial Discord n-are screen-share cu sunet.
 8. **CPU plafonat la 4.7 GHz (fără boost)** — profilul GNOME **„Economisire energie"** (power-profiles-daemon 0.30) DEZACTIVEAZĂ boost-ul CPU pe desktop. Semnal înșelător: `lscpu`/`cpuinfo_max_freq` arată 4700 MHz și boost-ul global (`/sys/devices/system/cpu/cpufreq/boost`) e tot 1 — doar cel per-policy (`cpu*/cpufreq/boost`) e 0. **Verifică `powerprofilesctl get` ÎNAINTE să suspectezi BIOS/kernel**; fix: `powerprofilesctl set balanced`. (Descoperit 22.07.2026 — rula pe power-saver fără să știm, −10% single-core.)
 9. **Erori `amdgpu ... core_link_write_dpcd` / `enabling link failed` în jurnal** = zgomot benign de la G7: monitorul intră în deep sleep pe DP la blank, iar la trezire nu răspunde la primele negocieri de link; se renegociază singur cu succes. NU diagnostica. Bonus: dacă rămâi cu **ecran negru dar sistemul pare viu** (cablu DP mișcat, monitor în update etc.) — Ctrl+Alt+F3, login, `systemctl reboot`; sau Alt+SysRq → R E I S U B. NU butonul.
+10. **Joc nativ cu flicker negru / fps mic** = randează pe **iGPU-ul lui 9800X3D**, nu pe 7900 XTX. Sistemul are DOUĂ plăci amdgpu, iar Mesa alege singur — greșit. Verificare în 2 secunde: `grep drm-pdev /proc/$(pgrep -f nume-joc)/fdinfo/* | sort -u` → dacă apare `0000:7b:00.0` e iGPU-ul (corect: `0000:03:00.0`). Fix: `DRI_PRIME=pci-0000_03_00_0`. Vezi §6.5. (Descoperit 24.07.2026 pe Augustus — flicker la drag cu click-dreapta.)
+11. **`/sys/class/drm/cardN` NU e stabil** — numerotarea se poate inversa între boot-uri/kernele. Pe 24.07.2026 `card0`=7900 XTX și `card1`=iGPU, adică **invers** față de cum era la scrierea inițială a acestui document. Folosește ÎNTOTDEAUNA calea prin adresă PCI: `/sys/bus/pci/devices/0000:03:00.0/`. Comenzile cu `cardN` hardcodat ori eșuează în tăcere, ori îți raportează iGPU-ul.
 
 ---
 
@@ -185,8 +187,12 @@ done
 
 ### GPU power cap 339→402 W (runtime — se pierde la reboot!)
 ```bash
-echo 402000000 | sudo tee /sys/class/drm/card1/device/hwmon/hwmon*/power1_cap
+echo 402000000 | sudo tee /sys/bus/pci/devices/0000:03:00.0/hwmon/hwmon*/power1_cap
 ```
+⚠️ Comanda era scrisă cu `/sys/class/drm/card1/...` — pe 24.07.2026 `card1` e **iGPU-ul**, care nici măcar n-are `power1_cap`, deci comanda eșua în tăcere (capcana #11).
+
+⚠️ **Verificat 24.07.2026: cap-ul era la 339 W (default), nu 402 W** — deși CoreCtrl rula (`corectrl --minimize-systray`, PID activ). Profilul CoreCtrl **nu aplică** power cap-ul. De verificat la fiecare boot până se lămurește; `power1_cap_max` confirmă că 402000000 e plafonul acceptat de placă.
+
 **Persistență:** profil în CoreCtrl (cu pornire automată) — acolo faci și **undervolt −40 mV** (pas cu pas, −10 mV o dată, 30+ min test în joc; oprește-te la ultima valoare stabilă).
 
 ### Launch options Steam (per joc)
@@ -194,6 +200,47 @@ echo 402000000 | sudo tee /sys/class/drm/card1/device/hwmon/hwmon*/power1_cap
 mangohud gamemoderun %command%
 ```
 ARC Raiders: lasă **Proton Hotfix** (defaultul) — tranziția EAC→Denuvo AC din iunie 2026 e reparată doar acolo. Nimic altceva în launch options (fără gamescope, fără RADV_PERFTEST).
+
+## 6.5 ⭐ IMPORTANT — Jocuri native care randează pe iGPU în loc de 7900 XTX
+
+**Simptom:** flicker negru urât la mișcarea camerei / fps mult sub așteptări, într-un joc **nativ Linux** (OpenGL sau Vulkan). Jocurile prin Proton/Steam nu sunt afectate — Steam forțează deja placa corectă.
+
+**Cauza:** 9800X3D are iGPU integrat (Granite Ridge), deci sistemul expune **două** plăci amdgpu. Monitorul e pe cea dedicată, dar Mesa alege singur device-ul de randare și nimerește iGPU-ul. Rezultatul: fiecare cadru e randat în RAM de sistem de către iGPU, apoi copiat peste PCIe către 7900 XTX ca să ajungă pe ecran. Când se schimbă tot ecranul deodată (panning pe hartă, rotire de cameră), copia se sufocă → cadre incomplete → **flicker negru**. VRR amplifică efectul, dar nu el e cauza.
+
+| | adresă PCI | `/dev/dri/` | rol |
+|---|---|---|---|
+| **RX 7900 XTX** (Navi 31) | `0000:03:00.0` | `renderD128` | monitorul G7 e aici (`DP-2`) |
+| iGPU Granite Ridge | `0000:7b:00.0` | `renderD129` | niciun ecran conectat |
+
+### Diagnosticare — pe ce placă randează un proces
+```bash
+# sursa de adevar: kernelul insusi, nu ghicit
+grep drm-pdev /proc/$(pgrep -f augustus)/fdinfo/* 2>/dev/null | sort -u
+# 0000:03:00.0 = CORECT (dGPU)   |   0000:7b:00.0 = GRESIT (iGPU)
+
+# confirmare ca lucreaza efectiv, nu doar a deschis nodul:
+grep -E "drm-engine-gfx|drm-memory-gtt" /proc/$(pgrep -f augustus)/fdinfo/* | sort -u
+# drm-engine-gfx care creste = chiar randeaza acolo
+```
+⚠️ **NU te lua după `gpu_busy_percent`** — placa dedicată apare ocupată oricum, fiindcă ea face compositing la 240 Hz plus copia de la iGPU. Arată „normal" chiar când jocul e pe placa greșită.
+
+### Fix
+```bash
+DRI_PRIME=pci-0000_03_00_0 ./joc
+```
+Preferă forma cu **adresă PCI**, nu `DRI_PRIME=1`: indexul depinde de ordinea de enumerare și se poate inversa (vezi capcana #11). Verificare a selectorului:
+```bash
+DRI_PRIME=pci-0000_03_00_0 glxinfo -B | grep "OpenGL renderer"
+# AMD Radeon RX 7900 XTX (radeonsi, navi31, ACO, ...)
+```
+Fără variabilă, `glxinfo -B` pe acest sistem cade pe **llvmpipe** — încă un semn că selecția automată e ruptă aici.
+
+**Persistent, per joc:** pune variabila în `.desktop`-ul jocului (`Exec=env DRI_PRIME=pci-0000_03_00_0 ...`) sau într-un wrapper. **NU o pune global** în `/etc/environment` — ar forța dGPU-ul și pentru aplicații banale de desktop, ținând placa trează degeaba.
+
+### Caz confirmat: Augustus (Caesar III open-source), 24.07.2026
+Build din surse în `~/Games/augustus-git/build/`, GNOME 50 Wayland, SDL2 2.32.10. Flicker negru sever la drag cu **click-dreapta** pe hartă (nu middle-click — Augustus folosește click-dreapta pentru mutarea camerei, `ui_disable_map_drag=0`). `fdinfo` arăta `0000:7b:00.0` cu 248 s de `drm-engine-gfx` acumulate și 174 MB în GTT. Cu `DRI_PRIME=pci-0000_03_00_0` — rezolvat.
+
+Agravant secundar în cazul ăsta: pornit direct din `build/`, deci **fără MangoHud**, deci fără `fps_limit=235` → frametime-uri haotice pe panou VA cu VRR (vezi §5). Pentru jocuri lansate din terminal, nu uita `mangohud` în față.
 
 ## 7. Ce NU facem (verificat placebo/dăunător pe acest sistem)
 
@@ -227,6 +274,7 @@ ARC Raiders: lasă **Proton Hotfix** (defaultul) — tranziția EAC→Denuvo AC 
 |---|---|
 | 100% | 96 |
 | **125%** | **120** |
+| **133%** | **128** |
 | 150% | 144 |
 | 175% | 168 |
 | 200% | 192 |
@@ -260,7 +308,17 @@ WINEPREFIX="$HOME/Games/Heroic/Prefixes/Cyberpunk 2077/pfx" \
 
 **Revert:** aceeași comandă cu `/d 96` (înapoi la 100%).
 
-> Notă: pe acest sistem am setat deja Cyberpunk la 120 (2026-07-02). Dacă tot nu e perfect (unele elemente au dimensiuni fixe în launcher), încearcă 144.
+### Prefixe Lutris (umu/GE-Proton) — la fel, dar altă cale
+
+Launcherele instalate prin **Lutris** (Ubisoft Connect, EA app, GOG Galaxy…) au prefixul în `~/Games/<nume>` (ex. `~/Games/ubisoft-connect`), iar Wine-ul e livrat de **umu/GE-Proton** (ex. GE-Proton11-3), nu de Heroic. Fix-ul e identic — Metoda A merge cu orice `wine` din prefix; sau editezi direct `~/Games/<nume>/user.reg`.
+
+⚠️ **Când editezi `user.reg` de mână**, sunt **DOUĂ** chei `LogPixels` (winecfg le scrie pe ambele — pune-le identic):
+- `[Control Panel\\Desktop]` → asta o citește Wine pentru DPI
+- `[Software\\Wine\\Fonts]` → aceeași valoare, pentru consistență
+
+**Fiecare launcher nou = prefix nou = pornește iar la 96 DPI** → repeți fix-ul (sau winecfg → Graphics → DPI). NU e o setare globală.
+
+> Cazuri confirmate pe acest sistem: Cyberpunk (Heroic) → **120** @125% (2026-07-02); Ubisoft Connect (Lutris) → **128** @133% (2026-08-01). Dacă tot nu e perfect (elemente cu dimensiuni fixe în launcher), urcă o treaptă (ex. 144).
 
 ## 9.6 GOG (Heroic) — „not logged in" / recompense în joc (comet)
 
@@ -301,7 +359,8 @@ id | grep -o -e video -e render -e gamemode   # toate trei
 ls /dev/ntsync                           # există, mod 0644
 awk '{printf "%.2f GHz\n", $1/1000000}' /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq  # ~5.46 = PBO activ
 sudo dmidecode -t 17 | grep Configured   # 6000 MT/s = EXPO activ
-cat /sys/class/drm/card1/device/hwmon/hwmon*/power1_cap   # 402000000 (după re-aplicare/CoreCtrl)
+cat /sys/bus/pci/devices/0000:03:00.0/hwmon/hwmon*/power1_cap   # 402000000 după re-aplicare (24.07.2026: era 339000000!)
+grep drm-pdev /proc/$(pgrep -f nume-joc)/fdinfo/* | sort -u     # 0000:03:00.0 = dGPU; 7b:00.0 = iGPU, vezi §6.5
 ```
 În joc: MangoHud vizibil (`Shift_R+F12`), rândul `gamemode` prezent, 1%/0.1% lows afișate.
 
