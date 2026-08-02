@@ -30,7 +30,7 @@
 | Academia Kiraluk | `DSSGesto/academia-kiraluk` (privat) | curat, sincron (rezolvat 2026-08-02) | ✅ nimic |
 | ~~project-Kiraluk~~ | `DSSGesto/proiect-laravel-gol` (privat) | verificat 2026-08-02: **starter kit Laravel 12/Livewire complet gol, zero cod propriu** (schelet abandonat, pre-Central V2); arhivat pe GitHub, **folderul local șters** | ✅ nu se mai reinstalează |
 | laptop-ops-setup | `DSSGesto/laptop-ops-setup` (privat) | plan CachyOS pe ASUS G713IC; git init + push 2026-08-02 | ✅ nimic |
-| Faceswap | fișierele proprii **nu-s în git** (`docker-compose.rocm.local.yml`, README, `gpu-check.sh`); `facefusion-docker/` e doar clone de upstream | setup FaceFusion 3.7.1 ROCm, UI pe :7880 | ⚠️ git init + repo (sau măcar arhivă la backup) |
+| ~~Faceswap~~ | — | **șters complet 2026-08-02** (decizie: nu se păstrează): folder + container + imaginea `facefusion:3.7.1-rocm` (23,9 GB eliberați). La nevoie se reface de la zero: github.com/facefusion/facefusion-docker, varianta ROCm | ✅ nu se mai reinstalează |
 | localhost-servers | nu e git, dar **`apps/` din LinuxPC conține exact aceleași fișiere** (verificat identice) | `.desktop`-urile rulează copiile de AICI | ✅ acoperit de repo; la refacere vezi nota din §3 |
 | scripts | nu e git; `health-check.sh` identic cu `LinuxPC/scripts/` | copie live | ✅ acoperit de repo |
 | GOG Games/augustus-Gesto | `DSSGesto/augustus-Gesto` | 0 commit-uri nepush-uite; cele „1019 fișiere modificate" = **doar zgomot CRLF→LF**, nu conținut | ✅ ignoră; la refacere clonezi curat |
@@ -55,7 +55,6 @@
 | Virtual surround (filter-chain.service), Bluetooth re-pair dual-boot | PipeWire | §13 |
 | **Docker CE + compose + buildx** | repo oficial (`/etc/apt/sources.list.d/docker.list`, ghid docs.docker.com/engine/install/ubuntu) + `sudo usermod -aG docker gesto` | — (doar aici) |
 | Proiectele web (Kiraluk etc.) | clone din GitHub (§2) + volumele DB din backup (§1); fiecare are compose propriu | repo-urile lor |
-| **FaceFusion ROCm** (imagine `facefusion/facefusion:3.7.1-rocm`, UI :7880) | `~/Projects/Faceswap` | ⚠️ doar memoria Claude — de gitat (§2) |
 | Ollama user-space + modele | `~/.local/bin/ollama` | setup-ai-local.md |
 | adb platform-tools | `~/.local/opt/platform-tools` | transfer-telefon-usb.md |
 | **Claude Code CLI** | `curl -fsSL https://claude.ai/install.sh \| bash` → `~/.local/share/claude` + symlink `~/.local/bin/claude`; memoria din backup `~/.claude` | — (doar aici) |
