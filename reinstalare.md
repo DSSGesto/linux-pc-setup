@@ -25,8 +25,8 @@
 | LinuxPC | `DSSGesto/linux-pc-setup` | curat, sincron | ✅ nimic |
 | LMS | `DSSGesto/Kiraluk-LMS` | curat, sincron | ✅ nimic |
 | UrmeMici/urme-mici-Andreea-website | `DSSGesto/urme-mici-Andreea-website` | curat, sincron | ✅ nimic |
-| Kiraluk Central V2 | `DSSGesto/kiraluk-central-v2` | main/beta/chore sincrone, DAR **3 branch-uri există DOAR local**: `feat/audit-remediation`, `backup/audit-remediation-2026-07-16`, `claude/serene-mclean-bb846e` | ⚠️ push branch-urile locale (sau confirmă că-s merged și șterge-le) |
-| Website Kiraluk | `DSSGesto/kiralukvet-web` | **22 fișiere modificate + ~10 fișiere noi necomise** (Dockerfile, docker-compose.yml, error pages, TODO-MANUAL.md…) | ⚠️ commit + push |
+| Kiraluk Central V2 | `DSSGesto/kiraluk-central-v2` | curat; toate branch-urile push-uite (rezolvat 2026-08-02: `feat/audit-remediation`, `backup/…`, `feat/consultation-layout-switch`, `feat/recalls`; `claude/serene-mclean-bb846e` e deja în main — doar local, ștergibil) | ✅ nimic |
+| Website Kiraluk | `DSSGesto/kiralukvet-web` | curat, sincron (rezolvat 2026-08-02, commit `7788f4a`: dockerizare + error pages; `.pnpm-store/` și `.claude/settings.local.json` puse în .gitignore) | ✅ nimic |
 | Academia Kiraluk | **FĂRĂ remote** | repo git doar local | ⚠️ creează repo GitHub + push |
 | project-Kiraluk | **nu e git** | Laravel-ul vechi (predecesorul lui Central V2) | ⚠️ decide: repo sau arhivă .tgz la backup |
 | laptop-ops-setup | **nu e git** | doar README (plan CachyOS pe ASUS G713IC) | ⚠️ repo nou sau îl muți într-un repo existent |
