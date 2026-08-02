@@ -10,6 +10,7 @@ Documentație și unelte pentru PC-ul meu de gaming + dev pe **Ubuntu** (Ryzen 7
 | [ghid-kernel.md](ghid-kernel.md) | **Modificarea kernelului** — 4 niveluri (parametri GRUB, sched_ext/scx_lavd, XanMod/Liquorix, compilare proprie) cu fluxul Secure Boot (MOK/sbsign). |
 | [setup-ai-local.md](setup-ai-local.md) | Setup AI local. |
 | [securitate-retea.md](securitate-retea.md) | **Securitate defensivă** — expunere în LAN (Docker pe 0.0.0.0 ocolește ufw), hardening router (NAT/UPnP), device-uri compromise, self-audit. |
+| [transfer-telefon-usb.md](transfer-telefon-usb.md) | Transfer rapid Pixel 8 Pro ↔ PC prin USB — adb (~188–218 MB/s) în loc de MTP (~30 MB/s), platform-tools user-space. |
 
 ## 🛠 Unelte
 
