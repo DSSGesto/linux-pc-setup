@@ -255,7 +255,7 @@ Agravant secundar în cazul ăsta: pornit direct din `build/`, deci **fără Man
 
 ## 8. Kernel — vezi documentul dedicat
 
-**`~/Projects/ghid-kernel.md`** — 4 niveluri (parametri GRUB, sched_ext/scx_lavd, XanMod+MOK, compilare proprie), cu fluxul complet Secure Boot. TL;DR: scx_lavd din `ppa:arighi/sched-ext` e singurul care merită; restul e 0–3%.
+**`~/Projects/LinuxPC/ghid-kernel.md`** — 4 niveluri (parametri GRUB, sched_ext/scx_lavd, XanMod+MOK, compilare proprie), cu fluxul complet Secure Boot. TL;DR: scx_lavd din `ppa:arighi/sched-ext` e singurul care merită; restul e 0–3%.
 
 ## 9. Launchere publisher (EA / Ubisoft / Rockstar) — prin Lutris
 
@@ -502,9 +502,9 @@ wpctl set-default $(wpctl status | grep -i "Virtual Surround" | grep -oE '[0-9]+
 
 ## 14. Alte fișiere & referințe
 
-- `~/Projects/ghid-kernel.md` — ghidul de modificare kernel (verificat)
+- `~/Projects/LinuxPC/ghid-kernel.md` — ghidul de modificare kernel (verificat)
 - `~/Projects/LinuxPC/setup-ai-local.md` — LLM-uri local cu Ollama pe 7900 XTX (user-space, fără sudo; ⚠️ VRAM partajat cu jocurile — `ollama stop` înainte de gaming)
 - `~/Projects/scripts/health-check.sh` — bilanțul de sănătate hardware (§11)
-- `~/.claude/projects/-home-gesto-Projects/memory/` — memoria persistentă Claude Code (hardware, decizii, capcane) — se recitește automat în sesiuni noi
+- `~/.claude/projects/-home-gesto-Projects-LinuxPC/memory/` — memoria persistentă Claude Code (hardware, decizii, capcane) — se recitește automat în sesiuni noi
 - Sudo în sesiuni Claude Code: fără TTY → helper zenity: `SUDO_ASKPASS=<script cu zenity --password>` + `sudo -A` (parola cerută grafic, o comandă mare per popup)
 - ~~OpenClaw~~ — dezinstalat complet (2026-07-16): `npm uninstall -g openclaw` + șters `~/.openclaw`. Backup config la `~/openclaw-backup.tar.gz` dacă vrei vreodată să revii.

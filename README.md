@@ -6,6 +6,7 @@ Documentație și unelte pentru PC-ul meu de gaming + dev pe **Ubuntu** (Ryzen 7
 
 | Fișier | Ce acoperă |
 |---|---|
+| [reinstalare.md](reinstalare.md) | **De AICI începi la refacerea sistemului** — inventar complet auditat (pachete, flatpak/snap, docker, configuri), backup obligatoriu înainte de wipe, starea git a tuturor proiectelor, ordinea de reinstalare. |
 | [setup-gaming-pc.md](setup-gaming-pc.md) | **Runbook principal** — instalare completă (Steam/Proton, Mesa/Vulkan, launchere), tuning (PBO, undervolt GPU, VRR, MangoHud), boot/UEFI, video playback (SVP, VA-API, virtual surround), Bluetooth, capcane știute + lista „NU face" (placebo verificat). |
 | [ghid-kernel.md](ghid-kernel.md) | **Modificarea kernelului** — 4 niveluri (parametri GRUB, sched_ext/scx_lavd, XanMod/Liquorix, compilare proprie) cu fluxul Secure Boot (MOK/sbsign). |
 | [setup-ai-local.md](setup-ai-local.md) | Setup AI local. |
@@ -18,6 +19,7 @@ Documentație și unelte pentru PC-ul meu de gaming + dev pe **Ubuntu** (Ryzen 7
 |---|---|
 | [scripts/health-check.sh](scripts/health-check.sh) | Bilanț de sănătate hardware (SMART pe NVMe/SSD/HDD, temperaturi CPU/GPU/VRAM, erori MCE). `sudo bash scripts/health-check.sh` |
 | [scripts/net-scan.sh](scripts/net-scan.sh) | Inventar rețea locală (IP/MAC/producător/hostname, flag IoT) cu bază OUI IEEE. Fără dependințe grele; upgrade path = nmap/arp-scan (Kali). `bash scripts/net-scan.sh` |
+| [scripts/capture-badboot.sh](scripts/capture-badboot.sh) | Capturează jurnalele unui boot GNOME stricat (wallpaper fără bară/dock — capcana #1 din setup-gaming-pc.md). Rulabil din TTY chiar în boot-ul stricat; copie live în `~/`. |
 | [apps/docker-projects.py](apps/docker-projects.py) | App GTK4 — proiectele Docker Compose grupate, cu `localhost:port` clickabil, start/stop/restart, deschide folder/terminal/editor. |
 | [apps/localhost-servers.py](apps/localhost-servers.py) | App GTK4 — toate porturile care ascultă pe mașină (bazat pe `ss`). |
 
